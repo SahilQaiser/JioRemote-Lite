@@ -337,8 +337,7 @@ class MainActivity : AppCompatActivity() {
                     .setMessage("Do you want to delete this custom shortcut?")
                     .setPositiveButton("Remove") { _, _ ->
                         try {
-                            val appsGrid = findViewById<GridLayout>(R.id.appsGrid)
-                            appsGrid.removeView(currentBtn)
+                            (currentBtn.parent as? ViewGroup)?.removeView(currentBtn)
                             removeCustomApp(name, url)
                         } catch (e: Exception) {
                             AlertDialog.Builder(this@MainActivity)
