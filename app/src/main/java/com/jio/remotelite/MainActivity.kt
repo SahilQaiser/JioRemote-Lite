@@ -175,6 +175,9 @@ class MainActivity : AppCompatActivity() {
         var downTime = 0L
 
         findViewById<View>(R.id.touchpadArea).setOnTouchListener { view, event ->
+            // Prevent the parent ScrollView from scrolling when we are swiping on the touchpad
+            view.parent.requestDisallowInterceptTouchEvent(true)
+
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     lastX = event.x
@@ -195,7 +198,10 @@ class MainActivity : AppCompatActivity() {
                     }
                     true
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    // Allow the ScrollView to scroll again once the user lifts their finger
+                    view.parent.requestDisallowInterceptTouchEvent(false)
+
                     val upTime = System.currentTimeMillis()
                     // If it was a quick tap (< 200ms) and the finger didn't drag, send a left-click
                     if (!isDragging && (upTime - downTime) < 200) {
