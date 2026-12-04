@@ -1,30 +1,95 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+
+    <!-- Background Circle (to integrate nicely with adaptive icons) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:fillColor="#007BFF"
+        android:pathData="M54,54m-54,0a54,54 0,1 1,108 0a54,54 0,1 1,-108 0" />
+
+    <!-- Remote Body Base -->
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M 38,20 C 32,20 30,24 30,30 L 30,78 C 30,84 32,88 38,88 L 70,88 C 76,88 78,84 78,78 L 78,30 C 78,24 76,20 70,20 Z" />
+
+    <!-- Remote Body Inner Highlight -->
+    <path
+        android:fillColor="#2C2C2E"
+        android:pathData="M 40,22 C 35,22 33,25 33,30 L 33,78 C 33,83 35,86 40,86 L 68,86 C 73,86 75,83 75,78 L 75,30 C 75,25 73,22 68,22 Z" />
+
+    <!-- Top IR Blaster / Sensor -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M54,24m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+
+    <!-- Power Button (Red) -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M38,30m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- Power Icon inside Red Button -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M38,28 L38,30 M36.5,29.5 A2,2 0 1,0 39.5,29.5" />
+
+    <!-- Colored Buttons Row -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M 36,38 C 35,38 34,39 34,40 L 34,42 C 34,43 35,44 36,44 L 38,44 C 39,44 40,43 40,42 L 40,40 C 40,39 39,38 38,38 Z" />
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M 44,38 C 43,38 42,39 42,40 L 42,42 C 42,43 43,44 44,44 L 46,44 C 47,44 48,43 48,42 L 48,40 C 48,39 47,38 46,38 Z" />
+    <path
+        android:fillColor="#FFEB3B"
+        android:pathData="M 52,38 C 51,38 50,39 50,40 L 50,42 C 50,43 51,44 52,44 L 54,44 C 55,44 56,43 56,42 L 56,40 C 56,39 55,38 54,38 Z" />
+    <path
+        android:fillColor="#2196F3"
+        android:pathData="M 60,38 C 59,38 58,39 58,40 L 58,42 C 58,43 59,44 60,44 L 62,44 C 63,44 64,43 64,42 L 64,40 C 64,39 63,38 62,38 Z" />
+
+    <!-- D-Pad Base Ring -->
+    <path
+        android:fillColor="#1A1A1A"
+        android:pathData="M54,60m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
+
+    <!-- D-Pad OK Button (Center) -->
+    <path
+        android:fillColor="#3A3A3C"
+        android:pathData="M54,60m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+
+    <!-- D-Pad Arrows -->
+    <path
+        android:fillColor="#888888"
+        android:pathData="M 54,49 L 52,52 L 56,52 Z" />
+    <path
+        android:fillColor="#888888"
+        android:pathData="M 54,71 L 52,68 L 56,68 Z" />
+    <path
+        android:fillColor="#888888"
+        android:pathData="M 43,60 L 46,58 L 46,62 Z" />
+    <path
+        android:fillColor="#888888"
+        android:pathData="M 65,60 L 62,58 L 62,62 Z" />
+
+    <!-- Volume / Channel Pills -->
+    <path
+        android:fillColor="#3A3A3C"
+        android:pathData="M 38,76 C 36,76 35,77 35,79 L 35,85 C 35,87 36,88 38,88 C 40,88 41,87 41,85 L 41,79 C 41,77 40,76 38,76 Z" />
+    <path
+        android:fillColor="#3A3A3C"
+        android:pathData="M 70,76 C 68,76 67,77 67,79 L 67,85 C 67,87 68,88 70,88 C 72,88 73,87 73,85 L 73,79 C 73,77 72,76 70,76 Z" />
+
+    <!-- Plus / Minus Details on Pills -->
+    <!-- Vol + -->
+    <path android:strokeColor="#AAAAAA" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M38,78 L38,80 M37,79 L39,79" />
+    <!-- Vol - -->
+    <path android:strokeColor="#AAAAAA" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M37,84 L39,84" />
+    <!-- Ch + -->
+    <path android:strokeColor="#AAAAAA" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M70,78 L69,80 M70,78 L71,80" />
+    <!-- Ch - -->
+    <path android:strokeColor="#AAAAAA" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M70,84 L69,82 M70,84 L71,82" />
+
 </vector>
