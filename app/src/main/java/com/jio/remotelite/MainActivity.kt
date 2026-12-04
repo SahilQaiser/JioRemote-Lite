@@ -316,6 +316,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun addAppButtonToGrid(name: String, url: String) {
         val btn = androidx.appcompat.widget.AppCompatButton(this).apply {
+            val currentBtn = this
             text = name
             setTextColor(Color.WHITE)
             setBackgroundResource(R.drawable.btn_bg)
@@ -336,7 +337,7 @@ class MainActivity : AppCompatActivity() {
                     .setMessage("Do you want to delete this custom shortcut?")
                     .setPositiveButton("Remove") { _, _ ->
                         val appsGrid = findViewById<GridLayout>(R.id.appsGrid)
-                        appsGrid.removeView(view)
+                        appsGrid.removeView(currentBtn)
                         removeCustomApp(name, url)
                     }
                     .setNegativeButton("Cancel", null)
