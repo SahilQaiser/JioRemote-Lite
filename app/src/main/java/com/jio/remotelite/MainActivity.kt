@@ -23,7 +23,9 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
+import com.google.android.material.tabs.TabLayout
 
 class MainActivity : AppCompatActivity() {
 
@@ -34,27 +36,37 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Hide the action bar programmatically just to be safe
         supportActionBar?.hide()
-
         setContentView(R.layout.activity_main)
 
         val bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         bluetoothAdapter = bluetoothManager.adapter
 
+        // Global Header
         val spinnerDevices = findViewById<Spinner>(R.id.spinnerDevices)
         val btnConnect = findViewById<Button>(R.id.btnConnect)
+        val switchMode = findViewById<SwitchCompat>(R.id.switchMode)
+        val layoutClassic = findViewById<View>(R.id.layoutClassic)
+        val layoutModern = findViewById<View>(R.id.layoutModern)
 
         checkPermissionsAndLoadDevices(spinnerDevices)
+
+        switchMode.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                layoutClassic.visibility = View.GONE
+                layoutModern.visibility = View.VISIBLE
+            } else {
+                layoutClassic.visibility = View.VISIBLE
+                layoutModern.visibility = View.GONE
+            }
+        }
 
         btnConnect.setOnClickListener {
             val position = spinnerDevices.selectedItemPosition
             if (position >= 0 && position < pairedDevices.size) {
                 val device = pairedDevices[position]
-                btnConnect.text = "Connecting..."
+                btnConnect.text = "..."
                 btnConnect.isEnabled = false
-
                 bluetoothRemote.connect(device,
                     onSuccess = {
                         runOnUiThread {
@@ -74,77 +86,141 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Row 1
-        bindKey(R.id.btnPowerTv, 26) // KEYCODE_POWER
-        bindKey(R.id.btnPowerStb, 176) // KEYCODE_STB_POWER
-        // Row 2
-        bindKey(R.id.btnColorRed, 183)
-        bindKey(R.id.btnColorGreen, 184)
-        bindKey(R.id.btnColorYellow, 185)
-        bindKey(R.id.btnColorBlue, 186)
-        // Row 3
-        bindKey(R.id.btnRewind, 89)
-        bindKey(R.id.btnPlayPause, 85)
-        bindKey(R.id.btnFastForward, 90)
-        // Row 4
-        bindKey(R.id.btnSource, 178) // TV_INPUT
-        bindKey(R.id.btnRecord, 130) // MEDIA_RECORD
-        bindKey(R.id.btnHelp, 259)   // HELP
-        // Row 5
-        bindKey(R.id.btnLiveTv, 170)
-        bindKey(R.id.btnUp, 19)
-        bindKey(R.id.btnJioTvPlus, 172) // GUIDE
-        // Row 6
-        bindKey(R.id.btnLeft, 21)
-        bindKey(R.id.btnOk, 23)
-        bindKey(R.id.btnRight, 22)
-        // Row 7
-        bindKey(R.id.btnBack, 4)
-        bindKey(R.id.btnDown, 20)
-        bindKey(R.id.btnHome, 3)
-        // Row 8
-        bindKey(R.id.btnVolUp, 24)
-        bindKey(R.id.btnVolDown, 25)
-        bindKey(R.id.btnMic, 231) // VOICE_ASSIST
-        bindKey(R.id.btnMute, 164)
-        bindKey(R.id.btnChUp, 166)
-        bindKey(R.id.btnChDown, 167)
-        // Apps
-        bindApp(R.id.btnHotstar, "in.startv.hotstar")
-        bindApp(R.id.btnNetflix, "com.netflix.ninja")
-        bindApp(R.id.btnJioCinema, "com.jio.media.stb.ondemand")
+        // Setup Modern Tabs
+        val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+        val tabViews = listOf(
+            findViewById<View>(R.id.tabPower),
+            findViewById<View>(R.id.tabMedia),
+            findViewById<View>(R.id.tabNav),
+            findViewById<View>(R.id.tabVolCh),
+            findViewById<View>(R.id.tabApps),
+            findViewById<View>(R.id.tabSmart),
+            findViewById<View>(R.id.tabNumpad)
+        )
 
-        // STB relies on dynamic fetching for YouTube. If "openApp" fails, it opens JioStore.
-        // The safest workaround is forcing the STB browser/wrapper using deep links via Cast.
-        findViewById<Button>(R.id.btnYoutube).setOnClickListener { view ->
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            bluetoothRemote.sendShareLink("https://www.youtube.com/tv")
+        val tabNames = listOf("⚡ Power", "🎬 Media", "🕹️ Nav", "🔊 Audio/TV", "📱 Apps", "🖱️ Smart", "🔢 Numpad")
+        for (name in tabNames) {
+            tabLayout.addTab(tabLayout.newTab().setText(name))
         }
 
-        // --- Custom App Logic ---
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                tab?.position?.let { pos ->
+                    tabViews.forEachIndexed { index, view ->
+                        view.visibility = if (index == pos) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
+
+        // --- Bind Keys (Supports multiple IDs for Classic & Modern) ---
+        // Row 1
+        bindKey(26, R.id.btnPowerTv, R.id.btnPowerTvMod)
+        bindKey(176, R.id.btnPowerStb, R.id.btnPowerStbMod)
+        // Row 2
+        bindKey(183, R.id.btnColorRed, R.id.btnColorRedMod)
+        bindKey(184, R.id.btnColorGreen, R.id.btnColorGreenMod)
+        bindKey(185, R.id.btnColorYellow, R.id.btnColorYellowMod)
+        bindKey(186, R.id.btnColorBlue, R.id.btnColorBlueMod)
+        // Row 3
+        bindKey(89, R.id.btnRewind, R.id.btnRewindMod)
+        bindKey(85, R.id.btnPlayPause, R.id.btnPlayPauseMod)
+        bindKey(90, R.id.btnFastForward, R.id.btnFastForwardMod)
+        // Row 4
+        bindKey(178, R.id.btnSource, R.id.btnSourceMod)
+        bindKey(130, R.id.btnRecord, R.id.btnRecordMod)
+        bindKey(259, R.id.btnHelp, R.id.btnHelpMod)
+        // Row 5
+        bindKey(170, R.id.btnLiveTv, R.id.btnLiveTvMod)
+        bindKey(19, R.id.btnUp, R.id.btnUpMod)
+        bindKey(172, R.id.btnJioTvPlus, R.id.btnJioTvPlusMod)
+        // Row 6
+        bindKey(21, R.id.btnLeft, R.id.btnLeftMod)
+        bindKey(23, R.id.btnOk, R.id.btnOkMod)
+        bindKey(22, R.id.btnRight, R.id.btnRightMod)
+        // Row 7
+        bindKey(4, R.id.btnBack, R.id.btnBackMod)
+        bindKey(20, R.id.btnDown, R.id.btnDownMod)
+        bindKey(3, R.id.btnHome, R.id.btnHomeMod)
+        // Row 8
+        bindKey(24, R.id.btnVolUp, R.id.btnVolUpMod)
+        bindKey(25, R.id.btnVolDown, R.id.btnVolDownMod)
+        bindKey(231, R.id.btnMic, R.id.btnMicMod)
+        bindKey(164, R.id.btnMute, R.id.btnMuteMod)
+        bindKey(166, R.id.btnChUp, R.id.btnChUpMod)
+        bindKey(167, R.id.btnChDown, R.id.btnChDownMod)
+
+        // Numpad
+        bindKey(8, R.id.btnNum1, R.id.btnNum1Mod)
+        bindKey(9, R.id.btnNum2, R.id.btnNum2Mod)
+        bindKey(10, R.id.btnNum3, R.id.btnNum3Mod)
+        bindKey(11, R.id.btnNum4, R.id.btnNum4Mod)
+        bindKey(12, R.id.btnNum5, R.id.btnNum5Mod)
+        bindKey(13, R.id.btnNum6, R.id.btnNum6Mod)
+        bindKey(14, R.id.btnNum7, R.id.btnNum7Mod)
+        bindKey(15, R.id.btnNum8, R.id.btnNum8Mod)
+        bindKey(16, R.id.btnNum9, R.id.btnNum9Mod)
+        bindKey(7, R.id.btnNum0, R.id.btnNum0Mod)
+        bindKey(288, R.id.btnProfile, R.id.btnProfileMod)
+        bindKey(165, R.id.btnInfo, R.id.btnInfoMod)
+
+        // Apps
+        bindApp("in.startv.hotstar", R.id.btnHotstar, R.id.btnHotstarMod)
+        bindApp("com.netflix.ninja", R.id.btnNetflix, R.id.btnNetflixMod)
+        bindApp("com.jio.media.stb.ondemand", R.id.btnJioCinema, R.id.btnJioCinemaMod)
+
+        bindCast("https://www.youtube.com/tv", R.id.btnYoutube, R.id.btnYoutubeMod)
+
+        // Custom App Logic
         loadCustomApps()
-        findViewById<Button>(R.id.btnAddApp).setOnClickListener { view ->
+        val addCustomAppListener = View.OnClickListener { view ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             showAddAppDialog()
         }
+        findViewById<Button>(R.id.btnAddApp)?.setOnClickListener(addCustomAppListener)
+        findViewById<Button>(R.id.btnAddAppMod)?.setOnClickListener(addCustomAppListener)
 
-        // Numpad
-        bindKey(R.id.btnNum1, 8)
-        bindKey(R.id.btnNum2, 9)
-        bindKey(R.id.btnNum3, 10)
-        bindKey(R.id.btnNum4, 11)
-        bindKey(R.id.btnNum5, 12)
-        bindKey(R.id.btnNum6, 13)
-        bindKey(R.id.btnNum7, 14)
-        bindKey(R.id.btnNum8, 15)
-        bindKey(R.id.btnNum9, 16)
-        bindKey(R.id.btnNum0, 7)
-        bindKey(R.id.btnProfile, 288) // PROFILE_SWITCH
-        bindKey(R.id.btnInfo, 165) // INFO
+        // Smart Controls (Text & Cast)
+        setupInputHandlers(R.id.inputField, R.id.btnSendText, R.id.btnCastLink)
+        setupInputHandlers(R.id.inputFieldMod, R.id.btnSendTextMod, R.id.btnCastLinkMod)
 
-        // Send Text & Cast Link
-        val inputField = findViewById<EditText>(R.id.inputField)
-        findViewById<Button>(R.id.btnSendText).setOnClickListener { view ->
+        // Touchpad Logic
+        setupTouchpad(R.id.touchpadArea)
+        setupTouchpad(R.id.touchpadAreaMod)
+    }
+
+    private fun bindKey(keyCode: Int, vararg ids: Int) {
+        for (id in ids) {
+            findViewById<Button>(id)?.setOnClickListener { view ->
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                bluetoothRemote.sendRemoteEvent(keyCode)
+            }
+        }
+    }
+
+    private fun bindApp(packageName: String, vararg ids: Int) {
+        for (id in ids) {
+            findViewById<Button>(id)?.setOnClickListener { view ->
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                bluetoothRemote.openApp(packageName)
+            }
+        }
+    }
+
+    private fun bindCast(url: String, vararg ids: Int) {
+        for (id in ids) {
+            findViewById<Button>(id)?.setOnClickListener { view ->
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                bluetoothRemote.sendShareLink(url)
+            }
+        }
+    }
+
+    private fun setupInputHandlers(inputId: Int, sendBtnId: Int, castBtnId: Int) {
+        val inputField = findViewById<EditText>(inputId)
+        findViewById<Button>(sendBtnId)?.setOnClickListener { view ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             val text = inputField.text.toString()
             if (text.isNotEmpty()) {
@@ -152,32 +228,26 @@ class MainActivity : AppCompatActivity() {
                 inputField.text.clear()
             }
         }
-
-        findViewById<Button>(R.id.btnCastLink).setOnClickListener { view ->
+        findViewById<Button>(castBtnId)?.setOnClickListener { view ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             val text = inputField.text.toString()
             if (text.isNotEmpty()) {
-                // Ensure it has a protocol if it looks like a URL
-                val urlToCast = if (!text.startsWith("http://") && !text.startsWith("https://")) {
-                    "https://$text"
-                } else {
-                    text
-                }
+                val urlToCast = if (!text.startsWith("http://") && !text.startsWith("https://")) "https://$text" else text
                 bluetoothRemote.sendShareLink(urlToCast)
                 inputField.text.clear()
             }
         }
+    }
 
-        // Touchpad Logic (with Tap-to-Click)
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupTouchpad(id: Int) {
         var lastX = 0f
         var lastY = 0f
         var isDragging = false
         var downTime = 0L
 
-        findViewById<View>(R.id.touchpadArea).setOnTouchListener { view, event ->
-            // Prevent the parent ScrollView from scrolling when we are swiping on the touchpad
+        findViewById<View>(id)?.setOnTouchListener { view, event ->
             view.parent.requestDisallowInterceptTouchEvent(true)
-
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     lastX = event.x
@@ -189,7 +259,6 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (event.x - lastX).toInt()
                     val dy = (event.y - lastY).toInt()
-                    // Add a small deadzone (2px) to prevent accidental drags while tapping
                     if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
                         isDragging = true
                         bluetoothRemote.sendMouseMove(dx, dy)
@@ -199,11 +268,8 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    // Allow the ScrollView to scroll again once the user lifts their finger
                     view.parent.requestDisallowInterceptTouchEvent(false)
-
                     val upTime = System.currentTimeMillis()
-                    // If it was a quick tap (< 200ms) and the finger didn't drag, send a left-click
                     if (!isDragging && (upTime - downTime) < 200) {
                         view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                         bluetoothRemote.sendMouseClick()
@@ -215,20 +281,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun bindKey(id: Int, keyCode: Int) {
-        findViewById<Button>(id).setOnClickListener { view ->
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            bluetoothRemote.sendRemoteEvent(keyCode)
-        }
-    }
-
-    private fun bindApp(id: Int, packageName: String) {
-        findViewById<Button>(id).setOnClickListener { view ->
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            bluetoothRemote.openApp(packageName)
-        }
-    }
-
     @SuppressLint("MissingPermission")
     private fun checkPermissionsAndLoadDevices(spinner: Spinner) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -237,12 +289,10 @@ class MainActivity : AppCompatActivity() {
                 return
             }
         }
-
         val devices = bluetoothAdapter?.bondedDevices
         if (devices != null && devices.isNotEmpty()) {
             pairedDevices = devices.toList()
             val deviceNames = pairedDevices.map { it.name ?: it.address }
-
             val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, deviceNames) {
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                     val view = super.getView(position, convertView, parent) as TextView
@@ -252,8 +302,6 @@ class MainActivity : AppCompatActivity() {
             }
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spinner.adapter = adapter
-        } else {
-            Toast.makeText(this, "No paired Bluetooth devices found.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -267,13 +315,8 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(50, 40, 50, 10)
         }
-
-        val nameInput = EditText(this).apply {
-            hint = "Button Name (e.g. Spotify)"
-        }
-        val urlInput = EditText(this).apply {
-            hint = "URL (e.g. open.spotify.com)"
-        }
+        val nameInput = EditText(this).apply { hint = "Button Name (e.g. Spotify)" }
+        val urlInput = EditText(this).apply { hint = "URL (e.g. open.spotify.com)" }
 
         layout.addView(nameInput)
         layout.addView(urlInput)
@@ -315,56 +358,69 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun addAppButtonToGrid(name: String, url: String) {
-        val btn = androidx.appcompat.widget.AppCompatButton(this).apply {
-            val currentBtn = this
-            text = name
-            setTextColor(Color.WHITE)
-            setBackgroundResource(R.drawable.btn_bg)
-            isAllCaps = false
-            textSize = 12f
+        val createBtn = { isModern: Boolean ->
+            androidx.appcompat.widget.AppCompatButton(this).apply {
+                val currentBtn = this
+                text = name
+                setTextColor(Color.WHITE)
+                setBackgroundResource(R.drawable.btn_bg)
+                isAllCaps = false
+                textSize = if (isModern) 16f else 12f
 
-            setOnClickListener { view ->
-                view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                val urlToCast = if (!url.startsWith("http://") && !url.startsWith("https://")) "https://$url" else url
-                bluetoothRemote.sendShareLink(urlToCast)
-                Toast.makeText(this@MainActivity, "Casting $name...", Toast.LENGTH_SHORT).show()
-            }
+                setOnClickListener { view ->
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    val urlToCast = if (!url.startsWith("http://") && !url.startsWith("https://")) "https://$url" else url
+                    bluetoothRemote.sendShareLink(urlToCast)
+                    Toast.makeText(this@MainActivity, "Casting $name...", Toast.LENGTH_SHORT).show()
+                }
 
-            setOnLongClickListener { view ->
-                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Remove $name?")
-                    .setMessage("Do you want to delete this custom shortcut?")
-                    .setPositiveButton("Remove") { _, _ ->
-                        try {
-                            (currentBtn.parent as? ViewGroup)?.removeView(currentBtn)
-                            removeCustomApp(name, url)
-                        } catch (e: Exception) {
-                            AlertDialog.Builder(this@MainActivity)
-                                .setTitle("Error Deleting Button")
-                                .setMessage(e.toString())
-                                .setPositiveButton("OK", null)
-                                .show()
+                setOnLongClickListener { view ->
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Remove $name?")
+                        .setMessage("Do you want to delete this custom shortcut?")
+                        .setPositiveButton("Remove") { _, _ ->
+                            try {
+                                (currentBtn.parent as? ViewGroup)?.removeView(currentBtn)
+                                removeCustomApp(name, url)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
                         }
-                    }
-                    .setNegativeButton("Cancel", null)
-                    .show()
-                true
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                    true
+                }
             }
         }
 
         val density = resources.displayMetrics.density
-        val params = GridLayout.LayoutParams().apply {
+
+        // Add to Classic Grid
+        val btnClassic = createBtn(false)
+        val paramsClassic = GridLayout.LayoutParams().apply {
             width = 0
             height = (45 * density).toInt()
             columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
             setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
         }
-        btn.layoutParams = params
-
+        btnClassic.layoutParams = paramsClassic
         val appsGrid = findViewById<GridLayout>(R.id.appsGrid)
         val addBtnIndex = appsGrid.indexOfChild(findViewById(R.id.btnAddApp))
-        appsGrid.addView(btn, if (addBtnIndex >= 0) addBtnIndex else appsGrid.childCount)
+        appsGrid.addView(btnClassic, if (addBtnIndex >= 0) addBtnIndex else appsGrid.childCount)
+
+        // Add to Modern Grid
+        val btnModern = createBtn(true)
+        val paramsModern = GridLayout.LayoutParams().apply {
+            width = 0
+            height = (70 * density).toInt() // Taller button in modern view
+            columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            setMargins((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
+        }
+        btnModern.layoutParams = paramsModern
+        val appsGridMod = findViewById<GridLayout>(R.id.appsGridMod)
+        val addBtnIndexMod = appsGridMod.indexOfChild(findViewById(R.id.btnAddAppMod))
+        appsGridMod.addView(btnModern, if (addBtnIndexMod >= 0) addBtnIndexMod else appsGridMod.childCount)
     }
 
     private fun removeCustomApp(name: String, url: String) {
@@ -372,5 +428,11 @@ class MainActivity : AppCompatActivity() {
         val currentApps = prefs.getStringSet("apps", mutableSetOf())?.toMutableSet() ?: mutableSetOf()
         currentApps.remove("$name|$url")
         prefs.edit().putStringSet("apps", currentApps).apply()
+
+        // Need to remove from BOTH grids visually if we delete from one
+        // A simple way without keeping references is just to trigger a re-load,
+        // but since we remove the specific view dynamically, we might leave a ghost in the other tab.
+        // A clean reload of the layout is easiest:
+        recreate()
     }
 }
