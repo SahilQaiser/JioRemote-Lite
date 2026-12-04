@@ -336,9 +336,17 @@ class MainActivity : AppCompatActivity() {
                     .setTitle("Remove $name?")
                     .setMessage("Do you want to delete this custom shortcut?")
                     .setPositiveButton("Remove") { _, _ ->
-                        val appsGrid = findViewById<GridLayout>(R.id.appsGrid)
-                        appsGrid.removeView(currentBtn)
-                        removeCustomApp(name, url)
+                        try {
+                            val appsGrid = findViewById<GridLayout>(R.id.appsGrid)
+                            appsGrid.removeView(currentBtn)
+                            removeCustomApp(name, url)
+                        } catch (e: Exception) {
+                            AlertDialog.Builder(this@MainActivity)
+                                .setTitle("Error Deleting Button")
+                                .setMessage(e.toString())
+                                .setPositiveButton("OK", null)
+                                .show()
+                        }
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
