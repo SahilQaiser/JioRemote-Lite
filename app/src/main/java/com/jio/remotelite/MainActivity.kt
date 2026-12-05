@@ -185,21 +185,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddApp)?.setOnClickListener(addCustomAppListener)
         findViewById<Button>(R.id.btnAddAppMod)?.setOnClickListener(addCustomAppListener)
 
-        // Child Lock Logic (Brute-Force Jammer)
-        val switchChildLock = findViewById<SwitchCompat>(R.id.switchChildLock)
-        switchChildLock.setOnCheckedChangeListener { view, isChecked ->
-            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            isChildLockActive = isChecked
-
-            if (isChecked) {
-                Toast.makeText(this, "Child Lock ON (Jamming Input)", Toast.LENGTH_SHORT).show()
-                startChildLockJammer()
-            } else {
-                Toast.makeText(this, "Child Lock OFF", Toast.LENGTH_SHORT).show()
-                stopChildLockJammer()
-            }
-        }
-
         // Smart Controls (Text & Cast)
         setupInputHandlers(R.id.inputField, R.id.btnSendText, R.id.btnCastLink)
         setupInputHandlers(R.id.inputFieldMod, R.id.btnSendTextMod, R.id.btnCastLinkMod)
@@ -452,32 +437,5 @@ class MainActivity : AppCompatActivity() {
         // but since we remove the specific view dynamically, we might leave a ghost in the other tab.
         // A clean reload of the layout is easiest:
         recreate()
-    }
-
-    private fun startChildLockJammer() {
-        if (childLockThread?.isAlive == true) return
-
-        childLockThread = Thread {
-            while (isChildLockActive) {
-                try {
-                    // Strategy 3: Modifier Key Spam
-                    // We send a rapid stream of KEYCODE_CTRL_LEFT (113) press and release events.
-                    // By flooding the input queue with a modifier key, standard D-Pad
-                    // inputs from the physical remote get grouped with the modifier
-                    // (e.g., CTRL+UP instead of UP), which most apps ignore.
-                    bluetoothRemote.sendRemoteEvent(113)
-                    Thread.sleep(50) // Extremely rapid flooding
-                } catch (e: InterruptedException) {
-                    break
-                }
-            }
-        }
-        childLockThread?.start()
-    }
-
-    private fun stopChildLockJammer() {
-        isChildLockActive = false
-        childLockThread?.interrupt()
-        childLockThread = null
     }
 }
