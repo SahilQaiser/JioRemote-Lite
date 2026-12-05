@@ -182,6 +182,21 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddApp)?.setOnClickListener(addCustomAppListener)
         findViewById<Button>(R.id.btnAddAppMod)?.setOnClickListener(addCustomAppListener)
 
+        // Child Lock Logic
+        val switchChildLock = findViewById<SwitchCompat>(R.id.switchChildLock)
+        switchChildLock.setOnCheckedChangeListener { view, isChecked ->
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            if (isChecked) {
+                // Send intent to launch a blocking overlay or generic settings lock screen
+                bluetoothRemote.sendCustomAction(2, "android.intent.action.MAIN", "com.android.tv.settings/.system.SecurityActivity")
+                Toast.makeText(this, "Child Lock ON (Experimental)", Toast.LENGTH_SHORT).show()
+            } else {
+                // Return to home screen to break out of the lock
+                bluetoothRemote.sendRemoteEvent(3) // HOME key
+                Toast.makeText(this, "Child Lock OFF", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         // Smart Controls (Text & Cast)
         setupInputHandlers(R.id.inputField, R.id.btnSendText, R.id.btnCastLink)
         setupInputHandlers(R.id.inputFieldMod, R.id.btnSendTextMod, R.id.btnCastLinkMod)

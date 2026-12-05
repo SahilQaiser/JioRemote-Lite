@@ -158,4 +158,25 @@ class BluetoothRemote {
     fun openApp(packageName: String) {
         sendPacket(34, packageName.toByteArray(Charsets.UTF_8))
     }
+
+    /**
+     * Custom Action (Packet Type 0x0C / 12)
+     * actionType: 1 = SEND_BROADCAST, 2 = START_ACTIVITY, 3 = START_SERVICE, 4 = PAUSE_GAME
+     */
+    fun sendCustomAction(actionType: Int, actionStr: String, componentStr: String, extras: List<String> = emptyList()) {
+        val payloadStream = ByteArrayOutputStream()
+        val payloadOut = DataOutputStream(payloadStream)
+
+        payloadOut.writeInt(actionType)
+        // From y12.smali: append 0x30 (character '0') or null byte as string terminator
+        payloadOut.writeBytes(actionStr + 0x0.toChar())
+        payloadOut.writeBytes(componentStr + 0x0.toChar())
+
+        payloadOut.writeInt(extras.size)
+        for (extra in extras) {
+            payloadOut.writeBytes(extra + 0x0.toChar())
+        }
+
+        sendPacket(12, payloadStream.toByteArray())
+    }
 }
