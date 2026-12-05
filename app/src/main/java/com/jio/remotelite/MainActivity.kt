@@ -33,6 +33,12 @@ class MainActivity : AppCompatActivity() {
     private var bluetoothAdapter: BluetoothAdapter? = null
     private var pairedDevices = listOf<BluetoothDevice>()
 
+    private var isChildLockActive = false
+    private var childLockThread: Thread? = null
+
+    private var isChildLockActive = false
+    private var childLockThread: Thread? = null
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -182,18 +188,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddApp)?.setOnClickListener(addCustomAppListener)
         findViewById<Button>(R.id.btnAddAppMod)?.setOnClickListener(addCustomAppListener)
 
-        // Child Lock Logic
+        // Child Lock Logic (Brute-Force Jammer)
         val switchChildLock = findViewById<SwitchCompat>(R.id.switchChildLock)
         switchChildLock.setOnCheckedChangeListener { view, isChecked ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            isChildLockActive = isChecked
+
             if (isChecked) {
-                // Send intent to launch a blocking overlay or generic settings lock screen
-                bluetoothRemote.sendCustomAction(2, "android.intent.action.MAIN", "com.android.tv.settings/.system.SecurityActivity")
-                Toast.makeText(this, "Child Lock ON (Experimental)", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Child Lock ON (Jamming Input)", Toast.LENGTH_SHORT).show()
+                startChildLockJammer()
             } else {
-                // Return to home screen to break out of the lock
-                bluetoothRemote.sendRemoteEvent(3) // HOME key
                 Toast.makeText(this, "Child Lock OFF", Toast.LENGTH_SHORT).show()
+                stopChildLockJammer()
             }
         }
 
@@ -449,5 +455,28 @@ class MainActivity : AppCompatActivity() {
         // but since we remove the specific view dynamically, we might leave a ghost in the other tab.
         // A clean reload of the layout is easiest:
         recreate()
+    }
+
+    private fun startChildLockJammer() {
+        if (childLockThread?.isAlive == true) return
+
+        childLockThread = Thread {
+            while (isChildLockActive) {
+                try {
+                    // Rapidly send HOME (3) key to force the user out of any app they try to open
+                    bluetoothRemote.sendRemoteEvent(3)
+                    Thread.sleep(800) // Jam every 800ms
+                } catch (e: InterruptedException) {
+                    break
+                }
+            }
+        }
+        childLockThread?.start()
+    }
+
+    private fun stopChildLockJammer() {
+        isChildLockActive = false
+        childLockThread?.interrupt()
+        childLockThread = null
     }
 }
