@@ -28,14 +28,28 @@
                 android:textStyle="bold"
                 android:layout_centerVertical="true"/>
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchMode"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:text="Tabbed UI  "
-                android:textColor="#AAAAAA"/>
+                android:layout_centerVertical="true">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchChildLock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Child Lock  "
+                    android:textColor="#E53935"
+                    android:layout_marginEnd="16dp"/>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tabbed UI  "
+                    android:textColor="#AAAAAA"/>
+            </LinearLayout>
         </RelativeLayout>
 
         <LinearLayout
