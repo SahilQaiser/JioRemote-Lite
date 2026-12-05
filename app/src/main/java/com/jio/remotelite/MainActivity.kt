@@ -458,11 +458,21 @@ class MainActivity : AppCompatActivity() {
         if (childLockThread?.isAlive == true) return
 
         childLockThread = Thread {
+            var toggle = true
             while (isChildLockActive) {
                 try {
-                    // Rapidly send HOME (3) key to force the user out of any app they try to open
-                    bluetoothRemote.sendRemoteEvent(3)
-                    Thread.sleep(800) // Jam every 800ms
+                    // Instead of kicking the user to the HOME screen, we send a micro mouse-jiggle.
+                    // On Android TV, active mouse movement completely hijacks the input focus
+                    // from the Leanback UI (D-pad arrows and OK button).
+                    // This prevents children from clicking other videos or pausing,
+                    // while letting the current YouTube/Netflix video play flawlessly!
+                    if (toggle) {
+                        bluetoothRemote.sendMouseMove(1, 1)
+                    } else {
+                        bluetoothRemote.sendMouseMove(-1, -1)
+                    }
+                    toggle = !toggle
+                    Thread.sleep(100) // Rapid 100ms jiggle to maintain absolute mouse focus
                 } catch (e: InterruptedException) {
                     break
                 }
