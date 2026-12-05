@@ -223,21 +223,49 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupInputHandlers(inputId: Int, sendBtnId: Int, castBtnId: Int) {
         val inputField = findViewById<EditText>(inputId)
+        var isClearing = false
+
+        inputField.addTextChangedListener(object : android.text.TextWatcher {
+            private var oldText = ""
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                if (!isClearing) oldText = s?.toString() ?: ""
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (isClearing || s == null) return
+
+                val newText = s.toString()
+                if (newText.length > oldText.length) {
+                    // Text was added (typed or pasted)
+                    val added = newText.substring(start, start + count)
+                    bluetoothRemote.sendKeystroke(added)
+                } else if (newText.length < oldText.length) {
+                    // Backspace pressed
+                    bluetoothRemote.sendRemoteEvent(67) // KEYCODE_DEL
+                }
+            }
+
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
         findViewById<Button>(sendBtnId)?.setOnClickListener { view ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            val text = inputField.text.toString()
-            if (text.isNotEmpty()) {
-                bluetoothRemote.sendKeystroke(text)
-                inputField.text.clear()
-            }
+            isClearing = true
+            inputField.text.clear()
+            isClearing = false
         }
+
         findViewById<Button>(castBtnId)?.setOnClickListener { view ->
             view.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             val text = inputField.text.toString()
             if (text.isNotEmpty()) {
                 val urlToCast = if (!text.startsWith("http://") && !text.startsWith("https://")) "https://$text" else text
                 bluetoothRemote.sendShareLink(urlToCast)
+
+                isClearing = true
                 inputField.text.clear()
+                isClearing = false
             }
         }
     }
