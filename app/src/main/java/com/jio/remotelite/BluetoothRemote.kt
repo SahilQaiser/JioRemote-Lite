@@ -116,7 +116,8 @@ class BluetoothRemote {
             // Send each character individually, in perfect order
             for (char in text) {
                 try {
-                    val encoded = URLEncoder.encode(char.toString(), "UTF-8")
+                    // Standard URLEncoder turns spaces into "+", but Android TV expects "%20"
+                    val encoded = URLEncoder.encode(char.toString(), "UTF-8").replace("+", "%20")
                     writePacketSync(15, encoded.toByteArray(Charsets.UTF_8))
                     // Tiny delay so the STB's input buffer doesn't choke on pasted words
                     Thread.sleep(30)

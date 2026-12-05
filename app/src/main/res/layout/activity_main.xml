@@ -39,6 +39,9 @@
                 android:textColor="#CCCCCC"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
+                android:minHeight="48dp"
+                android:paddingVertical="8dp"
+                android:paddingStart="16dp"
                 android:theme="@style/Theme.AppCompat.DayNight"/>
         </RelativeLayout>
 
