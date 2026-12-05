@@ -36,9 +36,6 @@ class MainActivity : AppCompatActivity() {
     private var isChildLockActive = false
     private var childLockThread: Thread? = null
 
-    private var isChildLockActive = false
-    private var childLockThread: Thread? = null
-
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
