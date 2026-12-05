@@ -458,21 +458,15 @@ class MainActivity : AppCompatActivity() {
         if (childLockThread?.isAlive == true) return
 
         childLockThread = Thread {
-            var toggle = true
             while (isChildLockActive) {
                 try {
-                    // Instead of kicking the user to the HOME screen, we send a micro mouse-jiggle.
-                    // On Android TV, active mouse movement completely hijacks the input focus
-                    // from the Leanback UI (D-pad arrows and OK button).
-                    // This prevents children from clicking other videos or pausing,
-                    // while letting the current YouTube/Netflix video play flawlessly!
-                    if (toggle) {
-                        bluetoothRemote.sendMouseMove(1, 1)
-                    } else {
-                        bluetoothRemote.sendMouseMove(-1, -1)
-                    }
-                    toggle = !toggle
-                    Thread.sleep(100) // Rapid 100ms jiggle to maintain absolute mouse focus
+                    // Strategy 3: Modifier Key Spam
+                    // We send a rapid stream of KEYCODE_CTRL_LEFT (113) press and release events.
+                    // By flooding the input queue with a modifier key, standard D-Pad
+                    // inputs from the physical remote get grouped with the modifier
+                    // (e.g., CTRL+UP instead of UP), which most apps ignore.
+                    bluetoothRemote.sendRemoteEvent(113)
+                    Thread.sleep(50) // Extremely rapid flooding
                 } catch (e: InterruptedException) {
                     break
                 }
